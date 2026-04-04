@@ -154,7 +154,6 @@ router.get("/issue-types", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const { data } = await jiraClient.get(`/project/${projectKey}`);
     const { data: meta } = await jiraClient.get(
       `/issue/createmeta?projectKeys=${projectKey}&expand=projects.issuetypes`
     );
