@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { Tabs, Spin, Empty, App } from "antd";
+import { Tabs, Spin, Empty, Button, App } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { getMembers, getIssues } from "../api/jira";
 import IssueTable from "../components/IssueTable";
+import CreateIssueModal from "../components/CreateIssueModal";
 import type { JiraUser, JiraIssue } from "../types/jira";
 
 const PROJECT_KEY = "PT";
@@ -16,6 +18,7 @@ export default function BoardByMember() {
 
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [loadingIssues, setLoadingIssues] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
 
   // Load members on mount, auto-select first member
   useEffect(() => {
@@ -52,6 +55,23 @@ export default function BoardByMember() {
 
   return (
     <div>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => setCreateModalOpen(true)}
+        >
+          Create Issue
+        </Button>
+      </div>
+
+      <CreateIssueModal
+        open={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onCreated={() => selectedMember && loadIssues(selectedMember)}
+        defaultAssignee={selectedMember}
+      />
+
       {loadingMembers ? (
         <Spin style={{ display: "block", margin: "40px auto" }} />
       ) : members.length === 0 ? (
@@ -65,7 +85,11 @@ export default function BoardByMember() {
             key: m.name,
             label: m.displayName,
             children: (
-              <IssueTable issues={issues} loading={loadingIssues} />
+              <IssueTable
+                issues={issues}
+                loading={loadingIssues}
+                onRefresh={() => selectedMember && loadIssues(selectedMember)}
+              />
             ),
           }))}
         />
