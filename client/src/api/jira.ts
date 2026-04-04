@@ -1,5 +1,15 @@
 import axios from "axios";
-import type { JiraProject, JiraUser, JiraSearchResult, JiraIssue, JiraTransition } from "../types/jira";
+import type {
+  JiraProject,
+  JiraUser,
+  JiraSearchResult,
+  JiraIssue,
+  JiraTransition,
+  JiraIssueType,
+  JiraPriority,
+  CreateIssuePayload,
+  CreateIssueResult,
+} from "../types/jira";
 
 const api = axios.create({ baseURL: "/api/jira" });
 
@@ -38,4 +48,21 @@ export async function transitionIssue(issueKey: string, transitionId: string): P
 
 export async function assignIssue(issueKey: string, assignee: string | null): Promise<void> {
   await api.put(`/issues/${issueKey}/assign`, { assignee });
+}
+
+export async function getIssueTypes(projectKey: string): Promise<JiraIssueType[]> {
+  const { data } = await api.get<JiraIssueType[]>("/issue-types", {
+    params: { projectKey },
+  });
+  return data;
+}
+
+export async function getPriorities(): Promise<JiraPriority[]> {
+  const { data } = await api.get<JiraPriority[]>("/priorities");
+  return data;
+}
+
+export async function createIssue(payload: CreateIssuePayload): Promise<CreateIssueResult> {
+  const { data } = await api.post<CreateIssueResult>("/issues", payload);
+  return data;
 }

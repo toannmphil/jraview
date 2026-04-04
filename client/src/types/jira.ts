@@ -70,6 +70,34 @@ export interface JiraTransition {
   };
 }
 
+export interface JiraIssueType {
+  id: string;
+  name: string;
+  iconUrl?: string;
+  subtask: boolean;
+}
+
+export interface JiraPriority {
+  id: string;
+  name: string;
+  iconUrl: string;
+}
+
+export interface CreateIssuePayload {
+  projectKey: string;
+  issueTypeId: string;
+  summary: string;
+  assignee?: string;
+  priorityId?: string;
+  epicKey?: string;
+}
+
+export interface CreateIssueResult {
+  id: string;
+  key: string;
+  self: string;
+}
+
 // Status categories for grouping
 export type StatusCategoryKey = "new" | "indeterminate" | "done";
 

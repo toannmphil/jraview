@@ -20,6 +20,7 @@ import {
   ClockCircleOutlined,
   ExclamationCircleOutlined,
   FireOutlined,
+  PlusOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
@@ -27,6 +28,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { getProjectIssues, getMembers } from "../api/jira";
 import StatusTransition from "../components/StatusTransition";
+import CreateIssueModal from "../components/CreateIssueModal";
 import type { JiraIssue, JiraUser, MemberWorkload } from "../types/jira";
 
 dayjs.extend(relativeTime);
@@ -48,6 +50,7 @@ export default function PODashboard() {
   const [issues, setIssues] = useState<JiraIssue[]>([]);
   const [members, setMembers] = useState<JiraUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -216,6 +219,34 @@ export default function PODashboard() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {/* Action Bar */}
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button
+          onClick={() => setCreateModalOpen(true)}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            padding: "8px 16px",
+            background: "#1677ff",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            cursor: "pointer",
+            fontSize: 14,
+            fontWeight: 500,
+          }}
+        >
+          <PlusOutlined /> Create Issue
+        </button>
+      </div>
+
+      <CreateIssueModal
+        open={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onCreated={loadData}
+      />
+
       {/* Overview Stats */}
       <Row gutter={16}>
         <Col xs={12} sm={6}>

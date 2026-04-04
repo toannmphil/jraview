@@ -146,6 +146,67 @@ router.post("/transitions/:issueKey", async (req: Request, res: Response) => {
   }
 });
 
+// GET /api/jira/issue-types?projectKey=KEY - Get issue types for project
+router.get("/issue-types", async (req: Request, res: Response) => {
+  const projectKey = req.query.projectKey as string;
+  if (!projectKey) {
+    res.status(400).json({ error: "projectKey is required" });
+    return;
+  }
+  try {
+    const { data } = await jiraClient.get(`/project/${projectKey}`);
+    const { data: meta } = await jiraClient.get(
+      `/issue/createmeta?projectKeys=${projectKey}&expand=projects.issuetypes`
+    );
+    const project = meta.projects?.[0];
+    res.json(project?.issuetypes ?? []);
+  } catch (err: any) {
+    console.error("Error fetching issue types:", err.message);
+    res.status(err.response?.status ?? 500).json({ error: "Failed to fetch issue types" });
+  }
+});
+
+// GET /api/jira/priorities - Get available priorities
+router.get("/priorities", async (_req: Request, res: Response) => {
+  try {
+    const { data } = await jiraClient.get("/priority");
+    res.json(data);
+  } catch (err: any) {
+    console.error("Error fetching priorities:", err.message);
+    res.status(err.response?.status ?? 500).json({ error: "Failed to fetch priorities" });
+  }
+});
+
+// POST /api/jira/issues - Create a new issue
+router.post("/issues", async (req: Request, res: Response) => {
+  const { projectKey, issueTypeId, summary, assignee, priorityId, epicKey } = req.body;
+  if (!projectKey || !issueTypeId || !summary) {
+    res.status(400).json({ error: "projectKey, issueTypeId, and summary are required" });
+    return;
+  }
+
+  const fields: any = {
+    project: { key: projectKey },
+    issuetype: { id: issueTypeId },
+    summary,
+  };
+
+  if (assignee) fields.assignee = { name: assignee };
+  if (priorityId) fields.priority = { id: priorityId };
+  if (epicKey) fields.customfield_10014 = epicKey;
+
+  try {
+    const { data } = await jiraClient.post("/issue", { fields });
+    res.json(data);
+  } catch (err: any) {
+    console.error("Error creating issue:", err.message, err.response?.data);
+    res.status(err.response?.status ?? 500).json({
+      error: "Failed to create issue",
+      detail: err.response?.data,
+    });
+  }
+});
+
 // PUT /api/jira/issues/:issueKey/assign - Reassign issue
 router.put("/issues/:issueKey/assign", async (req: Request, res: Response) => {
   const { assignee } = req.body;
