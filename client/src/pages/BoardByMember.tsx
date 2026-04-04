@@ -65,7 +65,11 @@ export default function BoardByMember() {
             key: m.name,
             label: m.displayName,
             children: (
-              <IssueTable issues={issues} loading={loadingIssues} />
+              <IssueTable
+                issues={issues}
+                loading={loadingIssues}
+                onRefresh={() => selectedMember && loadIssues(selectedMember)}
+              />
             ),
           }))}
         />
